@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bridge SHM</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: #0b1220;
+  color: #e5e7eb;
+  font-family: Arial, sans-serif;
+  padding: 20px;
+}
+
+header {
+  padding: 20px 0;
+  border-bottom: 1px solid #263449;
+  margin-bottom: 25px;
+}
+
+h1 {
+  color: #22d3ee;
+  font-size: 27px;
+}
+
+header p {
+  color: #94a3b8;
+  margin-top: 7px;
+}
+
+.status {
+  background: #172337;
+  padding: 18px;
+  border-radius: 12px;
+  margin-bottom: 20px;
+}
+
+.status span {
+  color: #fbbf24;
+  font-weight: bold;
+}
+
+h2 {
+  font-size: 19px;
+  margin: 25px 0 15px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 15px;
+}
+
+.card {
+  background: #172337;
+  padding: 20px;
+  border-radius: 12px;
+  border: 1px solid #263449;
+}
+
+.card p {
+  color: #94a3b8;
+  font-size: 14px;
+}
+
+.value {
+  color: #22d3ee;
+  font-size: 25px;
+  font-weight: bold;
+  margin-top: 12px;
+}
+
+.chart {
+  background: #172337;
+  border-radius: 12px;
+  padding: 22px;
+  min-height: 130px;
+  color: #94a3b8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+footer {
+  text-align: center;
+  color: #64748b;
+  margin-top: 35px;
+  font-size: 13px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>Bridge SHM</h1>
+  <p>Bridge Structural Health Monitoring System</p>
+</header>
+
+<div class="status">
+  System Connection:
+  <span>● Waiting for ESP32</span>
+</div>
+
+<h2>Vibration Monitoring</h2>
+
+<div class="grid">
+  <div class="card">
+    <p>Vibration Status</p>
+    <div class="value">--</div>
+  </div>
+
+  <div class="card">
+    <p>Sensor Connection</p>
+    <div class="value">--</div>
+  </div>
+</div>
+
+<h2>Accelerometer Readings</h2>
+
+<div class="grid">
+  <div class="card">
+    <p>Acceleration X</p>
+    <div class="value">--</div>
+    <p>m/s²</p>
+  </div>
+
+  <div class="card">
+    <p>Acceleration Y</p>
+    <div class="value">--</div>
+    <p>m/s²</p>
+  </div>
+
+  <div class="card">
+    <p>Acceleration Z</p>
+    <div class="value">--</div>
+    <p>m/s²</p>
+  </div>
+</div>
+
+<h2>Live Vibration Graph</h2>
+
+<div class="chart">
+  Waiting for sensor data...
+</div>
+
+<footer>
+  Bridge SHM | Mini Project
+</footer>
+
+</body>
+</html>
