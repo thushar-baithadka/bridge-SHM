@@ -1,160 +1,161 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Bridge SHM</title>
-
-<style>
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
-
-body {
-  background: #0b1220;
-  color: #e5e7eb;
-  font-family: Arial, sans-serif;
-  padding: 20px;
-}
-
-header {
-  padding: 20px 0;
-  border-bottom: 1px solid #263449;
-  margin-bottom: 25px;
-}
-
-h1 {
-  color: #22d3ee;
-  font-size: 27px;
-}
-
-header p {
-  color: #94a3b8;
-  margin-top: 7px;
-}
-
-.status {
-  background: #172337;
-  padding: 18px;
-  border-radius: 12px;
-  margin-bottom: 20px;
-}
-
-.status span {
-  color: #fbbf24;
-  font-weight: bold;
-}
-
-h2 {
-  font-size: 19px;
-  margin: 25px 0 15px;
-}
-
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: 15px;
-}
-
-.card {
-  background: #172337;
-  padding: 20px;
-  border-radius: 12px;
-  border: 1px solid #263449;
-}
-
-.card p {
-  color: #94a3b8;
-  font-size: 14px;
-}
-
-.value {
-  color: #22d3ee;
-  font-size: 25px;
-  font-weight: bold;
-  margin-top: 12px;
-}
-
-.chart {
-  background: #172337;
-  border-radius: 12px;
-  padding: 22px;
-  min-height: 130px;
-  color: #94a3b8;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-}
-
-footer {
-  text-align: center;
-  color: #64748b;
-  margin-top: 35px;
-  font-size: 13px;
-}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bridge SHM Alert Monitor</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 20px;
+    }
+    .card {
+      width: 100%;
+      max-width: 460px;
+      background: #1e293b;
+      border-radius: 18px;
+      padding: 28px;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+      border: 2px solid #334155;
+      transition: all 0.3s ease;
+    }
+    .card.safe {
+      border-color: #22c55e;
+      box-shadow: 0 0 35px rgba(34, 197, 94, 0.25);
+    }
+    .card.alert {
+      border-color: #ef4444;
+      background: #2a1215;
+      box-shadow: 0 0 40px rgba(239, 68, 68, 0.45);
+      animation: pulse 1.2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.015); }
+    }
+    h1 { margin: 0 0 6px; font-size: 1.4rem; letter-spacing: 0.5px; }
+    .subtitle { margin: 0 0 24px; color: #94a3b8; font-size: 0.9rem; }
+    .status-box {
+      padding: 24px 16px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      background: #334155;
+    }
+    .safe .status-box { background: rgba(34, 197, 94, 0.15); color: #4ade80; }
+    .alert .status-box { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+    .status-text { font-size: 1.8rem; font-weight: 800; margin: 0; }
+    .reason { margin: 8px 0 0; font-size: 0.95rem; color: #e2e8f0; }
+    .readings {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 18px;
+      text-align: left;
+    }
+    .reading {
+      background: rgba(15, 23, 42, 0.6);
+      padding: 10px 12px;
+      border-radius: 10px;
+    }
+    .label { font-size: 0.75rem; color: #94a3b8; display: block; }
+    .value { font-size: 1.1rem; font-weight: 700; color: #f8fafc; }
+    .footer { font-size: 0.8rem; color: #94a3b8; }
+  </style>
 </head>
-
 <body>
+  <div class="card" id="card">
+    <h1>Bridge SHM Monitor</h1>
+    <p class="subtitle">Live Structural Alert System</p>
 
-<header>
-  <h1>Bridge SHM</h1>
-  <p>Bridge Structural Health Monitoring System</p>
-</header>
+    <div class="status-box">
+      <p class="status-text" id="status">CONNECTING...</p>
+      <p class="reason" id="reason">Waiting for latest sensor data</p>
+    </div>
 
-<div class="status">
-  System Connection:
-  <span>● Waiting for ESP32</span>
-</div>
+    <div class="readings">
+      <div class="reading">
+        <span class="label">Vibration (SW-420)</span>
+        <span class="value" id="vib">--</span>
+      </div>
+      <div class="reading">
+        <span class="label">Accel X (m/s²)</span>
+        <span class="value" id="ax">--</span>
+      </div>
+      <div class="reading">
+        <span class="label">Accel Y (m/s²)</span>
+        <span class="value" id="ay">--</span>
+      </div>
+      <div class="reading">
+        <span class="label">Accel Z (m/s²)</span>
+        <span class="value" id="az">--</span>
+      </div>
+    </div>
 
-<h2>Vibration Monitoring</h2>
-
-<div class="grid">
-  <div class="card">
-    <p>Vibration Status</p>
-    <div class="value">--</div>
+    <div class="footer" id="updated">Last updated: --</div>
   </div>
 
-  <div class="card">
-    <p>Sensor Connection</p>
-    <div class="value">--</div>
-  </div>
-</div>
+  <script>
+    const CHANNEL_ID = "3631774";
 
-<h2>Accelerometer Readings</h2>
+    // Adjust these limits if needed after testing
+    const BASELINE_Z = 11.0;      // Your sensor's resting Z value
+    const LIMIT_X = 2.5;          // Alert if |X| > 2.5 m/s²
+    const LIMIT_Y = 2.5;          // Alert if |Y| > 2.5 m/s²
+    const LIMIT_Z_DIFF = 2.0;     // Alert if Z moves > 2.0 m/s² from baseline
 
-<div class="grid">
-  <div class="card">
-    <p>Acceleration X</p>
-    <div class="value">--</div>
-    <p>m/s²</p>
-  </div>
+    async function checkBridge() {
+      const card = document.getElementById("card");
+      const statusEl = document.getElementById("status");
+      const reasonEl = document.getElementById("reason");
 
-  <div class="card">
-    <p>Acceleration Y</p>
-    <div class="value">--</div>
-    <p>m/s²</p>
-  </div>
+      try {
+        const res = await fetch(`https://api.thingspeak.com/channels/${CHANNEL_ID}/feeds/last.json?t=${Date.now()}`);
+        if (!res.ok) throw new Error("Channel not public or unreachable");
+        const data = await res.json();
 
-  <div class="card">
-    <p>Acceleration Z</p>
-    <div class="value">--</div>
-    <p>m/s²</p>
-  </div>
-</div>
+        const vib = parseInt(data.field1, 10);
+        const ax = parseFloat(data.field2);
+        const ay = parseFloat(data.field3);
+        const az = parseFloat(data.field4);
 
-<h2>Live Vibration Graph</h2>
+        document.getElementById("vib").textContent = vib === 1 ? "DETECTED" : "NONE";
+        document.getElementById("ax").textContent = isNaN(ax) ? "--" : ax.toFixed(2);
+        document.getElementById("ay").textContent = isNaN(ay) ? "--" : ay.toFixed(2);
+        document.getElementById("az").textContent = isNaN(az) ? "--" : az.toFixed(2);
+        document.getElementById("updated").textContent = "Last reading: " + new Date(data.created_at).toLocaleTimeString();
 
-<div class="chart">
-  Waiting for sensor data...
-</div>
+        const reasons = [];
+        if (vib === 1) reasons.push("Vibration limit crossed");
+        if (!isNaN(ax) && Math.abs(ax) > LIMIT_X) reasons.push("X-axis limit crossed");
+        if (!isNaN(ay) && Math.abs(ay) > LIMIT_Y) reasons.push("Y-axis limit crossed");
+        if (!isNaN(az) && Math.abs(az - BASELINE_Z) > LIMIT_Z_DIFF) reasons.push("Z-axis limit crossed");
 
-<footer>
-  Bridge SHM | Mini Project
-</footer>
+        if (reasons.length > 0) {
+          card.className = "card alert";
+          statusEl.textContent = "ALERT!";
+          reasonEl.textContent = reasons.join(" • ");
+        } else {
+          card.className = "card safe";
+          statusEl.textContent = "BRIDGE SAFE";
+          reasonEl.textContent = "All readings within normal limits";
+        }
+      } catch (err) {
+        card.className = "card";
+        statusEl.textContent = "NO DATA";
+        reasonEl.textContent = "Check ThingSpeak Sharing (must be Public)";
+      }
+    }
 
+    checkBridge();
+    setInterval(checkBridge, 15000);
+  </script>
 </body>
 </html>
